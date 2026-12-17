@@ -1,49 +1,25 @@
+name: demo-pipeline
 
-pipeline {
-  agent any
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
-  stages {
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "first step"
+      - run: echo "second step"
 
-      stage('Checkout') {
-          steps {
-              git 'https://github.com/example/app.git'
-          }
-      }
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "test job"
 
-      stage('Build') {
-          steps {
-              sh 'mvn clean package'
-          }
-      }
-
-      stage('Test') {
-          steps {
-              sh 'mvn test'
-          }
-      }
-
-      stage('Code Quality') {
-          steps {
-              sh 'mvn sonar:sonar'
-          }
-      }
-
-      stage('Docker Build') {
-          steps {
-              sh 'docker build -t myapp:latest .'
-          }
-      }
-
-      stage('Docker Push') {
-          steps {
-              sh 'docker push myapp:latest'
-          }
-      }
-
-      stage('Deploy') {
-          steps {
-              sh 'kubectl apply -f deployment.yaml'
-          }
-      }
-  }
-}
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "deploy job"
